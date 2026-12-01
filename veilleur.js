@@ -113,11 +113,16 @@ function invalidTimeMention(message) {
 /* ------------------------------------------------------------------ */
 
 const BIG_HUNGER = ['grosse dalle', 'gros dalle', 'grosse faim', 'enorme', 'affame', 'creve la dalle', 'creve de faim',
-  'faim de loup', 'tres faim', 'trop faim', 'mort de faim', 'xxl', 'copieux', 'double', 'a fond', 'gouffre', 'un max'];
+  'faim de loup', 'tres faim', 'trop faim', 'mort de faim', 'xxl', 'copieux', 'double', 'a fond', 'gouffre', 'un max',
+  'meurs de faim', 'ventre vide', 'estomac vide', '4 viandes', 'quatre viandes', '3 viandes', 'trois viandes', 'triple',
+  'menu maxi', 'maxi menu', 'gros menu', 'bien garni', 'deux burgers', '2 burgers'];
 const SMALL_HUNGER = ['petite faim', 'petit creux', 'petite dalle', 'un petit truc', 'grignot', 'leger', 'snack',
-  'de quoi tenir', 'un peu faim', 'pas grand chose', 'en-cas', 'en cas'];
+  'de quoi tenir', 'un peu faim', 'pas grand chose', 'en-cas', 'en cas', 'petit appetit', 'un petit quelque chose'];
+// Négations : « pas trop faim » contient « trop faim » mais veut dire l'inverse. Testées avant les grosses faims.
+const SMALL_PRIORITY = ['pas trop faim', 'pas tres faim', 'pas vraiment faim', 'pas tellement faim', 'peu faim', 'plus trop faim'];
 
 function detectHunger(t) {
+  if (SMALL_PRIORITY.some((k) => t.includes(k))) return 'petite';
   if (BIG_HUNGER.some((k) => t.includes(k))) return 'grosse';
   if (SMALL_HUNGER.some((k) => t.includes(k))) return 'petite';
   return 'normale';
