@@ -238,25 +238,30 @@ app.use((err, req, res, next) => {
 /* Démarrage                                                           */
 /* ------------------------------------------------------------------ */
 
-const server = app.listen(PORT, HOST, (err) => {
-  if (err) return; // Express 5 rappelle ce callback en cas d'erreur : le gestionnaire 'error' ci-dessous s'en charge.
-  console.log(`🌙 Noctambouffe écoute sur http://${HOST === '127.0.0.1' ? 'localhost' : HOST}:${PORT}`);
-});
-
-server.on('error', (err) => {
-  if (err.code === 'EADDRINUSE') {
-    console.error(`Le port ${PORT} est déjà utilisé. Change PORT dans .env (ex : PORT=3001) ou ferme l'autre programme.`);
-  } else {
-    console.error(err);
-  }
-  process.exit(1);
-});
-
-function shutdown() {
-  server.close(() => {
-    db.close();
-    process.exit(0);
+// Démarrage : seulement quand le fichier est lancé directement (npm start), pas quand les tests l'importent.
+if (require.main === module) {
+  const server = app.listen(PORT, HOST, (err) => {
+    if (err) return; // Express 5 rappelle ce callback en cas d'erreur : le gestionnaire 'error' ci-dessous s'en charge.
+    console.log(`🌙 Noctambouffe écoute sur http://${HOST === '127.0.0.1' ? 'localhost' : HOST}:${PORT}`);
   });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`Le port ${PORT} est déjà utilisé. Change PORT dans .env (ex : PORT=3001) ou ferme l'autre programme.`);
+    } else {
+      console.error(err);
+    }
+    process.exit(1);
+  });
+
+  const shutdown = () => {
+    server.close(() => {
+      db.close();
+      process.exit(0);
+    });
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 }
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+
+module.exports = app; // utilisé par test/api.test.js

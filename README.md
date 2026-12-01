@@ -136,7 +136,7 @@ Quand le Veilleur propose des adresses, une carte s'affiche sous sa réponse : u
 npm test
 ```
 
-Trente-trois cas de vérification couvrent : la règle de 23h et le passage de minuit, la lecture des heures et de la faim, les statuts du Veilleur, la base vide, la lecture des horaires et des types OpenStreetMap, les propositions multiples, le tri par distance, le centre de recherche pour la carte, la détection de lieu (avec ou sans préposition), le classement par proximité, le géocodage Paris d'abord (avec un faux serveur local, sans Internet), le filtre hors Île-de-France et la performance (réponse en moins de 300 ms avec 20 000 spots).
+Les tests automatisés couvrent l'API HTTP (création, validation du Décret de 23h, doublon, modification, suppression, erreurs) et, entre autres, : la règle de 23h et le passage de minuit, la lecture des heures et de la faim, les statuts du Veilleur, la base vide, la lecture des horaires et des types OpenStreetMap, les propositions multiples, le tri par distance, le centre de recherche pour la carte, la détection de lieu (avec ou sans préposition), le classement par proximité, le géocodage Paris d'abord (avec un faux serveur local, sans Internet), le filtre hors Île-de-France et la performance (réponse en moins de 300 ms avec 20 000 spots).
 
 ## Structure
 
