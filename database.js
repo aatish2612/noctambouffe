@@ -45,6 +45,11 @@ for (const [name, definition] of Object.entries(ADDED_COLUMNS)) {
 }
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_spots_osm_id ON spots (osm_id) WHERE osm_id IS NOT NULL');
 
+// Recherche insensible aux accents et à la casse : « mery », « Mery » et « MÉRY » trouvent « Méry ».
+// SQLite ne sait pas retirer les accents seul : on lui donne une fonction JavaScript, appelée sur chaque colonne cherchée.
+const fold = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+db.function('fold', { deterministic: true }, fold);
+
 const COLUMNS = 'id, nom, type, adresse, ouverture, fermeture, badge, roast, lat, lon, source, created_at';
 
 /**
@@ -55,9 +60,9 @@ function listSpots({ q, type, page = 1, limit = 24 } = {}) {
   const where = ['1 = 1'];
   const params = [];
   if (q) {
-    // On échappe % et _ pour que la recherche soit littérale.
-    const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
-    where.push("(nom LIKE ? ESCAPE '\\' OR adresse LIKE ? ESCAPE '\\' OR badge LIKE ? ESCAPE '\\')");
+    // Le texte cherché et les colonnes sont ramenés sans accents ni majuscules ; on échappe % et _ pour une recherche littérale.
+    const like = `%${fold(q).replace(/[\\%_]/g, '\\$&')}%`;
+    where.push("(fold(nom) LIKE ? ESCAPE '\\' OR fold(adresse) LIKE ? ESCAPE '\\' OR fold(badge) LIKE ? ESCAPE '\\')");
     params.push(like, like, like);
   }
   if (type) {
